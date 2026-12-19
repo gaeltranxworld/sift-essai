@@ -1,0 +1,28 @@
+# thinkLikeAI check. At each push, GitHub Actions runs this build on the threads of the check, scores its answers in
+# a job that runs none of this repository's code, and sends the score to thinkLikeAI, signed with GitHub's identity
+# of this repository. The steps are in thinkLikeAI's public workflow (thinklikeai-studio/check).
+# The command that runs the build, and the one that installs it, are in thinklikeai.json.
+# Secrets: only ANTHROPIC_API_KEY, OPENAI_API_KEY and GEMINI_API_KEY are passed, when this repository has them, and
+# only to the step that runs the build. No other secret leaves this repository.
+# Two pushes close together: the older run stops, so the latest score is always the one of the latest commit.
+name: thinkLikeAI check
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: thinklikeai-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  check:
+    uses: thinklikeai-studio/check/.github/workflows/check.yml@v1
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

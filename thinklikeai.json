@@ -1,0 +1,6 @@
+{
+  "spec": "sift",
+  "cmd": "node sift.mjs",
+  "install": "",
+  "link": ""
+}
